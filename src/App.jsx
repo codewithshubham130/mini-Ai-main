@@ -55,12 +55,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (rootRef.current) {
-      gsap.fromTo(rootRef.current.querySelectorAll(".topbar, .hero-copy, .portrait-wrap, .chat-section"),
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: "power2.out" }
+    if (!rootRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".future-topbar", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" });
+      gsap.fromTo(".live-eyebrow, .stage-content > h1, .stage-subtitle, .prompt-box, .suggestion-heading, .future-suggestions, .conversation-area",
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.75, stagger: 0.09, delay: 0.12, ease: "power3.out" }
       );
-    }
+      gsap.to(".live-spark", { rotation: 360, duration: 12, repeat: -1, ease: "none" });
+      gsap.to(".prompt-box", { boxShadow: "0 18px 60px rgba(0,0,0,.25), 0 0 48px rgba(131,105,221,.15)", duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+    }, rootRef);
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
