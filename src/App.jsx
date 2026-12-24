@@ -134,7 +134,7 @@ export default function App() {
           <div className="card-topline"><span><Waves size={15}/> KRISHNA CORE</span><span className="live-pill"><i/> LIVE</span></div>
           <div className="orb-stage">
             <div className="orb-glow"/><div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-            <div className={`orb ${listening ? "orb-listening" : ""}`} ref={orbRef}><div className="orb-inner"><Sparkles size={43} strokeWidth={1.15}/></div></div>
+            <div className={`krishna-photo-frame ${listening ? "orb-listening" : ""}`} ref={orbRef}><img className="krishna-photo" src="https://png.pngtree.com/png-clipart/20240330/original/pngtree-lord-krishna-png-image_14718087.png" alt="Lord Krishna" /></div>
             <span className="orb-caption">{listening ? "I'M LISTENING" : "AT YOUR SERVICE"}</span>
           </div>
           <div className="assistant-status"><span className={`status-pulse ${listening ? "active" : ""}`}/><span>{status}</span></div>
