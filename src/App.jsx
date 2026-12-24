@@ -148,49 +148,60 @@ export default function App() {
   }, [listening, sendMessage]);
 
   return (
-    <main className="app-shell editorial-shell" ref={rootRef}>
-      <header className="topbar wrap">
-        <a className="brand" href="#" aria-label="Krishna home"><span className="brand-mark"><Sparkles size={16}/></span><span>krishna<span className="brand-dot">.</span></span></a>
-        <nav className="site-nav"><a href="#about">About</a><a href="#chat">Chat with me</a></nav>
-        <div className="topbar-right"><span className="system-status"><i/> HERE TO HELP</span><button className="sound-toggle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable voice" : "Mute voice"}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button></div>
-      </header>
-
-      <section className="editorial-hero wrap" id="about">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line"/> A FRIENDLY LITTLE CHATBOT</div>
-          <p className="hero-kicker">A moment of calm in a busy day.</p>
-          <h1>{getGreeting()},<br/><span>I'm Krishna.</span></h1>
-          <p className="hero-description">Ask me something, say hello, or just start a conversation. I can help with little everyday things in Hindi or English.</p>
-          <a className="hero-cta" href="#chat">Let's have a chat <ArrowUpRight size={17}/></a>
-          <div className="hero-note"><span className="note-rule"/> Simple, useful, and always happy to help.</div>
+    <main className="app-shell future-app" ref={rootRef}>
+      <aside className="app-sidebar">
+        <a className="brand" href="#" aria-label="Krishna home"><span className="brand-mark"><Sparkles size={17}/></span><span>krishna<span className="brand-dot">.</span></span></a>
+        <button className="new-chat-button" onClick={() => { setMessages([{ role: "assistant", text: "Namaste! 🙏 Main Krishna hoon. Aaj main aapki kya help karun?" }]); setInput(""); }}> <span>＋</span> New thread <kbd>⌘ K</kbd></button>
+        <div className="sidebar-label">WORKSPACE</div>
+        <a className="sidebar-link active" href="#chat"><span>✳</span> Ask Krishna</a>
+        <a className="sidebar-link" href="#discover"><span>⌘</span> Discover</a>
+        <div className="sidebar-label recent-label">RECENT</div>
+        <div className="recent-empty">Your conversations will appear here.</div>
+        <div className="sidebar-bottom">
+          <div className="profile-chip"><div className="profile-avatar">K</div><div><strong>Krishna AI</strong><small>Personal workspace</small></div><span className="profile-more">···</span></div>
+          <div className="sidebar-version">KRISHNA INTELLIGENCE <span>v1.0</span></div>
         </div>
-        <div className="portrait-wrap">
-          <div className="portrait-label"><span>॥ श्री कृष्णाय नमः ॥</span><span>01 / YOUR COMPANION</span></div>
-          <div className="portrait-art"><img src="https://png.pngtree.com/png-clipart/20240330/original/pngtree-lord-krishna-png-image_14718087.png" alt="Lord Krishna" /></div>
-          <div className="portrait-caption"><span className="caption-flower">✳</span><span>A little wisdom. A little warmth.</span></div>
-        </div>
-      </section>
+      </aside>
 
-      <section className="chat-section wrap" id="chat">
-        <div className="chat-intro"><div><span className="eyebrow">YOUR CONVERSATION</span><h2>What’s on your mind?</h2></div><span className="chat-online"><i/> Ready to chat</span></div>
-        <div className="assistant-card editorial-chat">
-          <div className="chat-heading"><div className="chat-avatar-large"><Sparkles size={17}/></div><div><strong>Krishna</strong><span>Your friendly assistant</span></div><span className="chat-time">{now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></div>
-          <div className="chat-panel" aria-live="polite">
-            {messages.map((message, index) => <div className={`chat-row ${message.role}`} key={index}><span className="chat-avatar">{message.role === "assistant" ? <Sparkles size={13}/> : "YOU"}</span><div className="chat-bubble">{message.text}</div></div>)}
-            <div ref={chatEndRef}/>
+      <div className="future-main">
+        <header className="future-topbar">
+          <div className="breadcrumb"><span>Workspace</span><b>/</b><strong>New thread</strong></div>
+          <div className="top-actions"><span className="model-pill"><i/> Krishna 1.0 <span>⌄</span></span><button className="sound-toggle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable voice" : "Mute voice"}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button></div>
+        </header>
+
+        <section className="future-stage" id="chat">
+          <div className="stage-content">
+            <div className="live-eyebrow"><span className="live-spark">✳</span> YOUR AI SPACE <span className="eyebrow-line"/></div>
+            <h1>Where curiosity<br/><span>meets clarity.</span></h1>
+            <p className="stage-subtitle">Good questions lead to great ideas. What are we exploring today?</p>
+
+            <div className="prompt-box">
+              <form onSubmit={(event) => { event.preventDefault(); sendMessage(input); }}>
+                <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(input); } }} placeholder="Ask anything… explore an idea, solve a problem, or just say hello." aria-label="Ask Krishna anything" rows={3}/>
+                <div className="prompt-bottom">
+                  <div className="prompt-tools"><span className="prompt-hint">↵ Send</span><span className="prompt-hint">⇧ ↵ New line</span></div>
+                  <div className="prompt-actions"><button type="button" className={`voice-link ${listening ? "is-listening" : ""}`} onClick={startListening} aria-label="Voice input">{listening ? <MicOff size={16}/> : <Mic size={16}/>}</button><button type="submit" className="ask-button" disabled={!input.trim()}>Ask Krishna <ArrowUpRight size={15}/></button></div>
+                </div>
+              </form>
+            </div>
+
+            <div className="suggestion-heading"><span>TRY ASKING</span><span className="suggestion-line"/></div>
+            <div className="future-suggestions">
+              {suggestions.map((item, index) => <button type="button" key={item} onClick={() => sendMessage(item)}><span className="suggestion-symbol">{["✧","◷","⌁","✳"][index]}</span><span>{item}</span><ArrowUpRight size={14}/></button>)}
+            </div>
+
+            <div className="conversation-area">
+              <div className="conversation-head"><div><span className="conversation-icon"><Sparkles size={15}/></span><strong>Conversation</strong><span className="conversation-count">{messages.length} messages</span></div><span className="conversation-status"><i/>{listening ? "Listening" : status}</span></div>
+              <div className="conversation-feed" aria-live="polite">
+                {messages.map((message, index) => <div className={`future-message ${message.role}`} key={index}><div className="message-avatar">{message.role === "assistant" ? <Sparkles size={15}/> : "YOU"}</div><div className="message-content"><span className="message-author">{message.role === "assistant" ? "KRISHNA" : "YOU"}</span><p>{message.text}</p></div></div>)}
+                <div ref={chatEndRef}/>
+              </div>
+            </div>
+            {!supported && <p className="browser-note">Voice input is best supported in Chrome or Edge.</p>}
+            <div className="stage-footnote"><span>✳</span> A thoughtful assistant for your everyday questions <span className="footnote-time">{now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</span></div>
           </div>
-          <div className="assistant-status"><span className={`status-pulse ${listening ? "active" : ""}`}/><span>{listening ? "Listening… boliye" : status}</span></div>
-          <form className="command-form" onSubmit={(event) => { event.preventDefault(); sendMessage(input); }}>
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Write a message…" aria-label="Message Krishna"/>
-            <button type="submit" disabled={!input.trim()} aria-label="Send message"><Send size={17}/><span>Send</span></button>
-          </form>
-          <div className="chat-tools"><button type="button" className={`voice-link ${listening ? "is-listening" : ""}`} onClick={startListening}>{listening ? <MicOff size={15}/> : <Mic size={15}/>} {listening ? "Stop voice input" : "Speak instead"}</button><span className="bot-disclaimer">Basic chatbot · Not connected to live AI</span></div>
-          {!supported && <p className="browser-note">Voice input works best in Chrome or Edge. You can always type a message.</p>}
-        </div>
-        <div className="quick-prompts"><span>NOT SURE WHERE TO START?</span>{suggestions.map((item) => <button type="button" key={item} onClick={() => sendMessage(item)}>{item}<ArrowUpRight size={13}/></button>)}</div>
-      </section>
-
-      <footer className="footer wrap"><div className="footer-left"><span className="footer-logo"><Sparkles size={14}/></span><span>Made with care. Take it one question at a time.</span></div><div className="footer-right"><span><Clock3 size={14}/>{now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}</span><span><CalendarDays size={14}/>{now.toLocaleDateString([], {day:"2-digit", month:"short", year:"numeric"})}</span></div></footer>
+        </section>
+      </div>
     </main>
   );
 }
