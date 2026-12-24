@@ -2,6 +2,10 @@
 
 A responsive, voice-first personal assistant rebuilt with **React**, **Vite**, and **GSAP**. The interface combines a calm dark-teal palette, warm gold accents, an animated assistant orb, speech recognition, and spoken responses.
 
+## Live demo
+
+Try Krishna AI here: **[https://mini-ai-main.onrender.com/](https://mini-ai-main.onrender.com/)**
+
 ## Features
 
 - Animated interface and orbital assistant visual powered by GSAP.
