@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { Activity, ArrowUpRight, CalendarDays, Clock3, Command, Globe2, Mic, MicOff, Search, Send, Sparkles, Volume2, VolumeX, Waves } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Mic, MicOff, Send, Sparkles, Volume2, VolumeX } from "lucide-react";
 
-const SpeechRecognition = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+const SpeechRecognition =
+  typeof window !== "undefined"
+    ? window.SpeechRecognition || window.webkitSpeechRecognition
+    : null;
+
 const suggestions = ["Hello Krishna", "What can you do?", "What time is it?", "Tell me a joke"];
 
 function getGreeting() {
@@ -15,6 +19,7 @@ function getGreeting() {
 function getReply(raw) {
   const q = raw.toLowerCase().trim();
   const time = new Date();
+
   if (/\b(hi|hello|hey|namaste|नमस्ते|हेलो)\b/.test(q)) return "Namaste! 🙏 Main Krishna hoon. Bataiye, aaj main aapki kya help kar sakta hoon?";
   if (q.includes("your name") || q.includes("who are you") || q.includes("tum kaun") || q.includes("naam kya")) return "Mera naam Krishna hai. Main aapka simple chat assistant hoon. Aap mujhse baat kar sakte hain, time/date pooch sakte hain aur web search karwa sakte hain.";
   if (q.includes("how are you") || q.includes("kaise ho")) return "Main badhiya hoon! 😊 Aap bataiye, aap kaise hain?";
@@ -22,13 +27,8 @@ function getReply(raw) {
   if (q.includes("help") || q.includes("what can you do") || q.includes("kya kar sakte")) return "Main abhi basic chatbot hoon. Main greetings ka jawab de sakta hoon, time/date bata sakta hoon, simple FAQs mein help kar sakta hoon, aur Google/YouTube/Wikipedia search khol sakta hoon. Real AI answers abhi connected nahi hain.";
   if (q.includes("time") || q.includes("samay") || q.includes("kitne baje")) return "Abhi " + time.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + " baj rahe hain.";
   if (q.includes("date") || q.includes("today") || q.includes("tarikh") || q.includes("aaj ka din")) return "Aaj " + time.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " hai.";
-  if (q.includes("joke") || q.includes(" चुटकुला") || q.includes("mazak")) return "Ek computer doctor ke paas gaya. Doctor bola: kya problem hai? Computer bola: mujhe virus ho gaya hai! 😄";
+  if (q.includes("joke") || q.includes("चुटकुला") || q.includes("mazak")) return "Ek computer doctor ke paas gaya. Doctor bola: kya problem hai? Computer bola: mujhe virus ho gaya hai! 😄";
   if (q.includes("weather") || q.includes("mausam")) return "Main abhi live weather check nahi kar sakta. Aapke liye weather search khol deta hoon.";
-  if (q.includes("open youtube") || q.includes("youtube kholo")) return "Bilkul! YouTube khol raha hoon. 🎬";
-  if (q.includes("open google") || q.includes("google kholo")) return "Google khol raha hoon.";
-  if (q.includes("open facebook") || q.includes("facebook kholo")) return "Facebook khol raha hoon.";
-  if (q.includes("wikipedia")) return "Wikipedia par search khol raha hoon.";
-  if (q.startsWith("search ") || q.startsWith("search for ") || q.startsWith("google ")) return "Aapke liye web par search kar raha hoon.";
   if (q.includes("love you")) return "Aww, thank you! 💛 Main yahan aapki help ke liye hoon.";
   if (q.includes("good morning")) return "Good morning! Aapka din shubh ho. ☀️";
   if (q.includes("good night")) return "Good night! Achhe se aaram kijiye. 🌙";
@@ -41,21 +41,118 @@ export default function App() {
   const [input, setInput] = useState("");
   const [muted, setMuted] = useState(false);
   const [now, setNow] = useState(new Date());
-  const [messages, setMessages] = useState([{ role: "assistant", text: "Namaste! 🙏 Main Krishna hoon. Aap mujhse Hindi ya English mein baat kar sakte hain. Aaj main aapki kya help karun?" }]);
+  const [messages, setMessages] = useState([
+    { role: "assistant", text: "Namaste! 🙏 Main Krishna hoon. Aap mujhse Hindi ya English mein baat kar sakte hain. Aaj main aapki kya help karun?" },
+  ]);
   const [status, setStatus] = useState("Ready when you are");
   const recognitionRef = useRef(null);
   const rootRef = useRef(null);
-  const orbRef = useRef(null);
   const chatEndRef = useRef(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return (
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (rootRef.current) {
+      gsap.fromTo(rootRef.current.querySelectorAll(".topbar, .hero-copy, .portrait-wrap, .chat-section"),
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: "power2.out" }
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
+
+  useEffect(() => () => {
+    recognitionRef.current?.stop();
+    if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
+  }, []);
+
+  const speak = useCallback((text) => {
+    if (muted || typeof window === "undefined" || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+    utterance.rate = 0.96;
+    window.speechSynthesis.speak(utterance);
+  }, [muted]);
+
+  const sendMessage = useCallback((raw) => {
+    const message = raw.trim();
+    if (!message) return;
+    setMessages((current) => [...current, { role: "user", text: message }]);
+    setInput("");
+
+    const q = message.toLowerCase();
+    let reply = getReply(message);
+    if (q.includes("open youtube") || q.includes("youtube kholo")) {
+      window.open("https://www.youtube.com", "_blank", "noopener,noreferrer");
+    } else if (q.includes("open google") || q.includes("google kholo")) {
+      window.open("https://www.google.com", "_blank", "noopener,noreferrer");
+    } else if (q.includes("open facebook") || q.includes("facebook kholo")) {
+      window.open("https://www.facebook.com", "_blank", "noopener,noreferrer");
+    } else if (q.includes("wikipedia")) {
+      const term = message.replace(/wikipedia/ig, "").trim();
+      window.open("https://en.wikipedia.org/wiki/Special:Search?search=" + encodeURIComponent(term || "Krishna"), "_blank", "noopener,noreferrer");
+    } else if (q.startsWith("search ") || q.startsWith("search for ") || q.startsWith("google ") || q.includes("weather") || q.includes("mausam")) {
+      const term = message.replace(/^(search for|search|google)\s*/i, "").trim() || message;
+      window.open("https://www.google.com/search?q=" + encodeURIComponent(term), "_blank", "noopener,noreferrer");
+    }
+
+    window.setTimeout(() => {
+      setMessages((current) => [...current, { role: "assistant", text: reply }]);
+      setStatus("Ready when you are");
+      speak(reply);
+    }, 250);
+  }, [speak]);
+
+  const startListening = useCallback(() => {
+    if (!SpeechRecognition) {
+      setStatus("Voice input is not supported in this browser");
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.onstart = () => {
+      setListening(true);
+      setStatus("Listening… boliye");
+    };
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || "";
+      if (transcript) sendMessage(transcript);
+    };
+    recognition.onerror = () => {
+      setStatus("Voice input could not start. Please type instead.");
+      setListening(false);
+    };
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setStatus("Voice input is already starting. Please try again.");
+    }
+  }, [listening, sendMessage]);
+
+  return (
     <main className="app-shell editorial-shell" ref={rootRef}>
       <header className="topbar wrap">
         <a className="brand" href="#" aria-label="Krishna home"><span className="brand-mark"><Sparkles size={16}/></span><span>krishna<span className="brand-dot">.</span></span></a>
         <nav className="site-nav"><a href="#about">About</a><a href="#chat">Chat with me</a></nav>
-        <div className="topbar-right"><span className="system-status"><i/> HERE TO HELP</span><button className="sound-toggle" onClick={() => setMuted(!muted)} aria-label={muted ? "Enable voice" : "Mute voice"}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button></div>
+        <div className="topbar-right"><span className="system-status"><i/> HERE TO HELP</span><button className="sound-toggle" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Enable voice" : "Mute voice"}>{muted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button></div>
       </header>
 
       <section className="editorial-hero wrap" id="about">
@@ -87,14 +184,13 @@ export default function App() {
             <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Write a message…" aria-label="Message Krishna"/>
             <button type="submit" disabled={!input.trim()} aria-label="Send message"><Send size={17}/><span>Send</span></button>
           </form>
-          <div className="chat-tools"><button className={`voice-link ${listening ? "is-listening" : ""}`} onClick={startListening}>{listening ? <MicOff size={15}/> : <Mic size={15}/>} {listening ? "Stop voice input" : "Speak instead"}</button><span className="bot-disclaimer">Basic chatbot · Not connected to live AI</span></div>
+          <div className="chat-tools"><button type="button" className={`voice-link ${listening ? "is-listening" : ""}`} onClick={startListening}>{listening ? <MicOff size={15}/> : <Mic size={15}/>} {listening ? "Stop voice input" : "Speak instead"}</button><span className="bot-disclaimer">Basic chatbot · Not connected to live AI</span></div>
           {!supported && <p className="browser-note">Voice input works best in Chrome or Edge. You can always type a message.</p>}
         </div>
-        <div className="quick-prompts"><span>NOT SURE WHERE TO START?</span>{suggestions.map((item) => <button key={item} onClick={() => sendMessage(item)}>{item}<ArrowUpRight size={13}/></button>)}</div>
+        <div className="quick-prompts"><span>NOT SURE WHERE TO START?</span>{suggestions.map((item) => <button type="button" key={item} onClick={() => sendMessage(item)}>{item}<ArrowUpRight size={13}/></button>)}</div>
       </section>
 
       <footer className="footer wrap"><div className="footer-left"><span className="footer-logo"><Sparkles size={14}/></span><span>Made with care. Take it one question at a time.</span></div><div className="footer-right"><span><Clock3 size={14}/>{now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})}</span><span><CalendarDays size={14}/>{now.toLocaleDateString([], {day:"2-digit", month:"short", year:"numeric"})}</span></div></footer>
     </main>
   );
-}
 }
