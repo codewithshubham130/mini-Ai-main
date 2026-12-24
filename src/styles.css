@@ -93,3 +93,31 @@ button{color:inherit}
 @media(max-width:650px){.app-sidebar{display:none}.future-topbar{height:58px;padding:0 16px}.future-stage{padding:44px 16px 26px;min-height:calc(100vh - 58px)}.stage-content>h1{font-size:clamp(37px,10vw,52px)}.stage-subtitle{max-width:310px;font-size:11px}.prompt-box{margin-top:27px}.prompt-tools{gap:7px}.prompt-hint{font-size:7px}.future-suggestions{grid-template-columns:1fr 1fr}.future-suggestions button{min-height:62px;font-size:8px}.conversation-area{margin-top:29px}.conversation-head{padding-inline:11px}.conversation-count{display:none}.stage-footnote{font-size:7px}.model-pill{font-size:8px}.top-actions{gap:7px}}
 @media(max-width:390px){.future-suggestions{grid-template-columns:1fr}.prompt-hint:nth-child(2){display:none}.stage-content>h1{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Premium search motion layer */
+.future-app{isolation:isolate}
+.future-stage:after{content:"";position:absolute;z-index:0;pointer-events:none;top:7%;left:50%;width:min(760px,90vw);height:520px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(127,103,222,.075),transparent 68%);animation:ambientDrift 11s ease-in-out infinite alternate}
+.prompt-box{position:relative;overflow:hidden;transform:translateZ(0)}
+.prompt-box:before{content:"";position:absolute;inset:0;padding:1px;border-radius:14px;background:linear-gradient(115deg,rgba(123,217,208,.0),rgba(183,160,255,.55),rgba(123,217,208,.22),rgba(183,160,255,0));background-size:260% 100%;animation:borderFlow 7s linear infinite;pointer-events:none;opacity:.55;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.prompt-box textarea{position:relative;z-index:1}
+.prompt-bottom{position:relative;z-index:1}
+.prompt-box:focus-within{transform:translateY(-2px)}
+.live-spark{display:inline-block;animation:sparkPulse 3s ease-in-out infinite}
+.future-suggestions button{position:relative;overflow:hidden}
+.future-suggestions button:before{content:"";position:absolute;inset:0;transform:translateX(-110%);background:linear-gradient(110deg,transparent,rgba(190,176,255,.08),transparent);transition:transform .55s ease}
+.future-suggestions button:hover:before{transform:translateX(110%)}
+.suggestion-symbol{transition:transform .3s ease,background .3s ease}
+.future-suggestions button:hover .suggestion-symbol{transform:rotate(-12deg) scale(1.1);background:rgba(167,143,255,.2)}
+.conversation-area{animation:softAppear .8s both}
+.future-message{animation:messageRise .35s ease both}
+.model-pill{transition:border-color .2s,background .2s}
+.model-pill:hover{border-color:rgba(123,217,208,.35);background:rgba(123,217,208,.05)}
+.ask-button svg{transition:transform .2s}
+.ask-button:hover svg{transform:translate(2px,-2px)}
+@keyframes borderFlow{0%{background-position:0% 50%}100%{background-position:260% 50%}}
+@keyframes ambientDrift{0%{opacity:.55;transform:translate(-50%,0) scale(.94)}100%{opacity:1;transform:translate(-48%,18px) scale(1.06)}}
+@keyframes sparkPulse{0%,100%{opacity:.75;filter:drop-shadow(0 0 2px rgba(183,160,255,.3))}50%{opacity:1;filter:drop-shadow(0 0 9px rgba(183,160,255,.9))}}
+@keyframes softAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes messageRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.future-stage:after,.prompt-box:before,.live-spark,.future-message,.conversation-area{animation:none!important}.prompt-box{transition:none!important}}
